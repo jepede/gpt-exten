@@ -3,6 +3,7 @@
 GitHub Actions 可复用 Artifact 索引。下载资源前优先按 `Name + Version + Platform + Architecture` 查询；是否仍可用以 GitHub 实际返回的 `expires_at` 为准。
 
 ## Index
+| AOSP Clang 12.0.5 Linux ARM64 | 12.0.5 / AOSP r416183b / 7284624 | Linux / glibc | AArch64 native host | `44970015495` | SPLIT × 1 (92,199,348 B) | `2027-02-20T01:08:19Z` |
 | Godot 4.7.2 Editor | 4.7.2-stable | Linux | x86_64 | `44689846405` | SINGLE | `2027-02-18T06:43:45Z` |
 | IL2CPP managed Linux tools | Il2CppDumper 6.7.46 + ILSpy 11.2.0.10050 + .NET 10.0.15 + Keystone 0.9.2 | Linux | x86_64 / AArch64 (Keystone x86_64) | `43712010762` | SINGLE | `2027-02-13T12:04:50Z` |
 | Il2CppDumper source | v6.7.46 | Any | Any | `38414524682` | SINGLE | `2027-01-11T14:34:29Z` |
@@ -3941,3 +3942,58 @@ Requested retention 400 days; actual expires_at above. Jar was compiled by runne
 | Android NDK ARM64 link support | r28c-unwind-v1 | Android / Linux | AArch64 target | `ndk-clang/lib/clang/19/lib/linux/aarch64/libatomic.a` | `64247f041b2bab4fc609e5189e9e19f67810a20f2ebec7c86654160ab22e8de1` |
 
 Source: verified existing NDK Run 39019800471, SHA256 `dfb20d396df28ca02a8c708314b814a4d961dc9074f9a161932746f815aa552f`; no upstream download. Requested retention 400 days; use actual expires_at above. Complements compiler Run 39121838147 and sysroot Run 44725688545. Contains only public toolchain files; no private sample or reconstructed program.
+
+## AOSP Clang 12.0.5 — AOSP r416183b / build 7284624 — Linux AArch64/glibc
+
+- Name: `AOSP Clang 12.0.5 Linux ARM64`
+- Version: `12.0.5-r416183b-7284624`
+- Platform: `Linux / glibc (not Android/Bionic)`
+- Architecture: `AArch64 host; code generation AArch64/ARM/BPF/X86`
+- Repository: `jepede/build-aosp-clang`
+- Workflow: `.github/workflows/build-aosp-clang-linux-arm64.yml`
+- Run ID: `44970015495`; Run URL: https://github.com/jepede/build-aosp-clang/actions/runs/44970015495
+- Workflow commit: `7e85a694acf84f7ef9138edd01850d310baf61a8`
+- Conclusion: `success` (2,613 Ninja targets, 84/84 smoke checks)
+- Storage Mode: `SPLIT` (1 raw part plus separate manifest artifact); Part Count: `1`
+- Original File: `aosp-clang-r416183b-7284624-linux-aarch64.tar.xz`
+- Original Size: `92199348` bytes
+- Original SHA256: `5d9d615c0a39c606ba2cc2f28e5f579b17f194b8c15c66fe581ce201890eca31`
+- Built with GNU/Linux AArch64/glibc 2.35; ELF uses `/lib/ld-linux-aarch64.so.1` and requires GLIBC symbols up to 2.34 (verified from extracted binaries). This is not an Android/Bionic executable.
+- Original archive, individual raw part, outer Artifact ZIPs verified by SHA256 locally on 2026-11-22; extracted archive checked for required tools, AArch64 ELF, CFI blacklist file.
+- GitHub retention-days requested `400`, but repository effective limit `90`; actual `expires_at` reported by GitHub is authoritative: `2027-02-20T01:08:19Z`.
+- Source pins:
+  - `llvm-project` `c935d99d7cf2016289302412d708641d52d2f7ee`
+  - `llvm_android` `07e984be2f6074fb044e0ae06b9027f350fe8844`
+  - `toolchain-utils` `f5cc9231be5ecd6d0159b352dfb014926bfa77e6`
+
+### Contents
+
+| Name | Version | Platform | Architecture | File/Path | SHA256 |
+|---|---|---|---|---|---|
+| Clang/Clang++ 12.0.5 + LLD 12.0.5 + LLVM binutils + resource headers | 12.0.5 / 7284624 | Linux / glibc | AArch64 | `clang-r416183b-linux-aarch64/` in `aosp-clang-r416183b-7284624-linux-aarch64.tar.xz` | `5d9d615c0a39c606ba2cc2f28e5f579b17f194b8c15c66fe581ce201890eca31` |
+
+### Artifacts
+
+| Part | Artifact Name | Artifact ID | Run ID | File | Raw Size | Raw SHA256 | Artifact ZIP Size | Artifact ZIP SHA256 | Created At | Expires At |
+|---|---|---:|---:|---|---:|---|---:|---|---|---|
+| 1/1 | `aosp-clang-r416183b-linux-aarch64-part-00` | `14734680922` | `44970015495` | `aosp-clang-r416183b-7284624-linux-aarch64.tar.xz.part.00` | `92199348` | `5d9d615c0a39c606ba2cc2f28e5f579b17f194b8c15c66fe581ce201890eca31` | `92199574` | `a59ea83680dee0a95ea8996a057f7d084b66c1757c1701d21cf8443c302c23c4` | `2026-11-22T01:43:00Z` | `2027-02-20T01:08:19Z` |
+| Manifest | `aosp-clang-r416183b-linux-aarch64-manifest` | `14733959171` | `44970015495` | `*.tar.xz.sha256`, `*.tar.xz.parts.sha256`, `*.tar.xz.size` | `883` (ZIP) | N/A | `883` | `e37a857fc0aabd56770ec43536c54d0374d7c448cf2af5e5492c47a4e6bfb5b3` | `2026-11-22T01:42:57Z` | `2027-02-20T01:08:19Z` |
+| Evidence | `aosp-clang-r416183b-linux-arm64-build-evidence` | `14734725810` | `44970015495` | `build-linux-arm64.log`, `BUILD_INFO.json`, `smoke-results.json`, `CMakeCache.txt`, `patch-manager.log` | `65151` (ZIP) | N/A | `65151` | `ee6281e2e1ddb72179a281f57febe2030a898249434518e42dfa4a2af4231b0b` | `2026-11-22T01:43:02Z` | `2027-02-20T01:08:19Z` |
+
+### Restore
+
+Call `download_workflow_artifact` for Artifact ID `14733959171` (manifest) and `14734680922` (part 00); do not re-download from upstream source when unexpired. Verify both outer ZIP SHA256 checksums above, extract their contents to the same directory, then:
+
+```sh
+base=aosp-clang-r416183b-7284624-linux-aarch64.tar.xz
+sha256sum -c "$base.parts.sha256"
+cat "$base".part.* > "$base"
+test "$(stat -c%s "$base")" = "$(cat "$base.size")"
+sha256sum -c "$base.sha256"
+tar -xf "$base"
+export PATH="$PWD/clang-r416183b-linux-aarch64/bin:$PATH"
+clang --version
+ld.lld --version
+```
+
+Check Artifact existence and actual `expires_at` before reuse. On Linux AArch64/glibc with compatible standard libraries, run the smoke-test script from `jepede/build-aosp-clang` to reproduce all 84 checks.
