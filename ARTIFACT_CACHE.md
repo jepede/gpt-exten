@@ -3,6 +3,11 @@
 GitHub Actions 可复用 Artifact 索引。下载资源前优先按 `Name + Version + Platform + Architecture` 查询；是否仍可用以 GitHub 实际返回的 `expires_at` 为准。
 
 ## Index
+| AOSP Clang 14.0.7 Linux ARM64 | 14.0.7 / AOSP r450784e / build 8508608 | Linux / glibc | AArch64 native | `44999143557` | SPLIT × 2 (103,131,080 B) | `2027-02-20T07:38:21Z` |
+| AOSP Clang 17.0.2 Linux ARM64 | 17.0.2 / AOSP r487747c / build 10087095 | Linux / glibc | AArch64 native | `44999143557` | SPLIT × 2 (110,287,280 B) | `2027-02-20T07:38:21Z` |
+| AOSP Clang 18.0.0 Linux ARM64 | 18.0.0 / AOSP r510928 / build 11368308 | Linux / glibc | AArch64 native | `44999143557` | SPLIT × 2 (112,869,784 B) | `2027-02-20T07:38:21Z` |
+| AOSP Clang 19.0.1 Linux ARM64 | 19.0.1 / AOSP r536225 / build 12833971 | Linux / glibc | AArch64 native | `44999143557` | SPLIT × 2 (123,311,708 B) | `2027-02-20T07:38:21Z` |
+| AOSP Clang 22.0.1 Linux ARM64 | 22.0.1 / AOSP r584948c / build 15323222 | Linux / glibc | AArch64 native | `44999143557` | SPLIT × 2 (134,384,844 B) | `2027-02-20T07:38:21Z` |
 | AOSP Clang 12.0.5 Linux ARM64 | 12.0.5 / AOSP r416183b / 7284624 | Linux / glibc | AArch64 native host | `44970015495` | SPLIT × 1 (92,199,348 B) | `2027-02-20T01:08:19Z` |
 | Godot 4.7.2 Editor | 4.7.2-stable | Linux | x86_64 | `44689846405` | SINGLE | `2027-02-18T06:43:45Z` |
 | IL2CPP managed Linux tools | Il2CppDumper 6.7.46 + ILSpy 11.2.0.10050 + .NET 10.0.15 + Keystone 0.9.2 | Linux | x86_64 / AArch64 (Keystone x86_64) | `43712010762` | SINGLE | `2027-02-13T12:04:50Z` |
@@ -3997,3 +4002,250 @@ ld.lld --version
 ```
 
 Check Artifact existence and actual `expires_at` before reuse. On Linux AArch64/glibc with compatible standard libraries, run the smoke-test script from `jepede/build-aosp-clang` to reproduce all 84 checks.
+
+
+## Artifact Record: AOSP Clang 14.0.7 Linux ARM64 (2026-11-22)
+- Name: `AOSP Clang 14.0.7 Linux ARM64`
+- Version: `14.0.7-r450784e-8508608`
+- Platform: Linux / glibc 2.35
+- Architecture: native AArch64; not Android/Bionic
+- Run ID: `44999143557`; https://github.com/jepede/build-aosp-clang/actions/runs/44999143557
+- Workflow: `.github/workflows/build-aosp-clang-linux-arm64-multi.yml`
+- Source Lock: `source-locks/r450784e.json`
+- llvm-project SHA: `4c603efb0cca074e9238af8b4106c30add4418f6`
+- llvm_android SHA: `207c6bec0197283db14f4ab1b52c4f062aaa050e`
+- toolchain-utils SHA: `c9cb1157f1f9cc5cd081941ba83c8d63657160d0`
+- Official Manifest SHA256: `dfee93dc7eafbec5e1cf9c2ce9ad6ba48c610196602a8184355293d77af64b8b`
+- Storage Mode: `SPLIT`
+- Original File: `aosp-clang-r450784e-8508608-linux-aarch64.tar.xz`
+- Original Size: `103131080` bytes
+- Original SHA256: `8a825818fdabf54c6433020b028dd3fb59e7992b4556c030936873a84c9c11ad`
+- Part Count: `2`
+- Created At: `2026-11-22T08:37:19Z` (manifest); per-part below
+- Expires At: `2027-02-20T07:38:21Z` (actual GitHub API; repository limited 400-day request to 90 days)
+- Verified: all 4 outer ZIP SHA256 values equal GitHub API digests; part raw SHA256/size check against downloadable manifest; 2-part reconstructed XZ matches original SHA256 and size; TAR decompression succeeds; 16 native AArch64 ELF binaries have Linux/glibc `/lib/ld-linux-aarch64.so.1` loader. `BUILD_INFO.json` matches immutable source locks and glibc 2.35; 84/84 smoke checks passed including LLVM AArch64/ARM/BPF/X86 targets, C/C++ execution, LLD, llvm-ar/nm/objdump/objcopy, full/thin LTO+CFI.
+
+| Kind | Artifact Name | Artifact ID | Run ID | File | Raw Size | Raw SHA256 | Outer ZIP Size | Outer ZIP SHA256 | Created At | Expires At |
+|---|---|---:|---:|---|---:|---|---:|---|---|---|
+| part-00 | `aosp-clang-r450784e-linux-aarch64-part-00` | `14746758395` | `44999143557` | `aosp-clang-r450784e-8508608-linux-aarch64.tar.xz.part.00` | 99614720 | `44c675f087927491cbe45a7a76d9e21721d42e015c0a6b95a7ff527f831e4f3c` | 99614946 | `c5a0931a2e6f0a2d8262905c2533d54d8d178c443d75842d925e8a0b8353fd12` | `2026-11-22T08:37:22Z` | `2027-02-20T07:38:21Z` |
+| part-01 | `aosp-clang-r450784e-linux-aarch64-part-01` | `14747085806` | `44999143557` | `aosp-clang-r450784e-8508608-linux-aarch64.tar.xz.part.01` | 3516360 | `2ae7271212162a9f22d43d02af23bc179b371a92158c5113d973b5d916add6b3` | 3516586 | `aa4e0b3494e1b59465e0bbd6688556dba5cc934814355ee20c7dfd8f07857352` | `2026-11-22T08:37:23Z` | `2027-02-20T07:38:21Z` |
+| manifest | `aosp-clang-r450784e-linux-aarch64-manifest` | `14746813443` | `44999143557` | GitHub ZIP | — | — | 1007 | `85391989a719f3f1de93248f64c66adc446de5ab40376a97a3f0acfb98bba98a` | `2026-11-22T08:37:19Z` | `2027-02-20T07:38:21Z` |
+| evidence | `aosp-clang-r450784e-linux-aarch64-evidence` | `14746808337` | `44999143557` | GitHub ZIP | — | — | 86943 | `f30d828eb427791d4b4c045788ab0a4b82f0592a26b10a2247f2b0b0331a72fc` | `2026-11-22T08:37:25Z` | `2027-02-20T07:38:21Z` |
+
+| Name | Version | Platform | Architecture | File/Path | SHA256 |
+|---|---|---|---|---|---|
+| `llvm-symbolizer` | `14.0.7` | Linux / glibc | AArch64 | `clang-r450784e-linux-aarch64/bin/llvm-symbolizer` | `9ca1e2cc946ed0da286560f3c7531929c6426162a6dcce5dc22147fefb61b07d` |
+| `llvm-readobj` | `14.0.7` | Linux / glibc | AArch64 | `clang-r450784e-linux-aarch64/bin/llvm-readobj` | `3ec8e1f05731be3d815e1bbde0953051ab235878ab7aeecc1853c278e7a65a01` |
+| `lld` | `14.0.7` | Linux / glibc | AArch64 | `clang-r450784e-linux-aarch64/bin/lld` | `1f77b1c3edc37325b6143f871230570b2f22050782293017d58dc3cbdb6890c2` |
+| `clang` | `14.0.7` | Linux / glibc | AArch64 | `clang-r450784e-linux-aarch64/bin/clang` | `9fe3b58b6fd72b84405613884d33ebf7c23c901ad84b3d60e5fd86a59a80883b` |
+| `llvm-cov` | `14.0.7` | Linux / glibc | AArch64 | `clang-r450784e-linux-aarch64/bin/llvm-cov` | `3d27948abd6eb9272588e6347d17568457960759fb246d6cb75fa74323da2132` |
+| `llc` | `14.0.7` | Linux / glibc | AArch64 | `clang-r450784e-linux-aarch64/bin/llc` | `05ad0a925b71119dd6b62d16a88525100e0d3affb995dad89469e8afaa63dc7b` |
+| `llvm-objcopy` | `14.0.7` | Linux / glibc | AArch64 | `clang-r450784e-linux-aarch64/bin/llvm-objcopy` | `cb674e824e2d00552b81212797960f97e27406b7fbc39be41e2d4accb68c5b27` |
+| `llvm-dis` | `14.0.7` | Linux / glibc | AArch64 | `clang-r450784e-linux-aarch64/bin/llvm-dis` | `d1eb96b7b00b3e506f5f4ca800aaf9b9356758384035ba28e376e4458c59ad2d` |
+| `opt` | `14.0.7` | Linux / glibc | AArch64 | `clang-r450784e-linux-aarch64/bin/opt` | `4be15b784a76b5a25b5c99d80e9e37c6e97e2194d4ec4f193e655142289f79f5` |
+| `llvm-strings` | `14.0.7` | Linux / glibc | AArch64 | `clang-r450784e-linux-aarch64/bin/llvm-strings` | `5f79ab8e1139a6ec3d921bf9df8d2d8c168c4245afe0f640c4cbff7721ce63eb` |
+| `llvm-nm` | `14.0.7` | Linux / glibc | AArch64 | `clang-r450784e-linux-aarch64/bin/llvm-nm` | `4bc47855d9b3842a09c8e8e86d1f4ad758687f9672b8e477932ed4e947b11e67` |
+| `llvm-size` | `14.0.7` | Linux / glibc | AArch64 | `clang-r450784e-linux-aarch64/bin/llvm-size` | `a3a94a58144cbf75083a450c3d80587d084341dab66baad6352bc48b191519d3` |
+| `llvm-ar` | `14.0.7` | Linux / glibc | AArch64 | `clang-r450784e-linux-aarch64/bin/llvm-ar` | `6201c589b375d27a457d1df630c5ca8d758a43775165cb7e4590a8c4917709d4` |
+| `llvm-link` | `14.0.7` | Linux / glibc | AArch64 | `clang-r450784e-linux-aarch64/bin/llvm-link` | `3d07dd2988a00b0658b4409d46f5fd88852ab6f97f647aa2f5723edf2389ede2` |
+| `llvm-profdata` | `14.0.7` | Linux / glibc | AArch64 | `clang-r450784e-linux-aarch64/bin/llvm-profdata` | `9f3385f1c19a6dafa28ae1317e27211c913ccdd6e6b4acee2ab33a5056ef8100` |
+| `llvm-objdump` | `14.0.7` | Linux / glibc | AArch64 | `clang-r450784e-linux-aarch64/bin/llvm-objdump` | `73a83ac80eb0a21208df9b2b8dd3747a37fb73afcc9bfef3b5edb7ea69711bb7` |
+
+Restore on Linux AArch64 with GitHub CLI: download the 3 named Artifacts `aosp-clang-r450784e-linux-aarch64-manifest`, `...-part-00`, `...-part-01` from Run `44999143557`; run `sha256sum -c aosp-clang-r450784e-8508608-linux-aarch64.tar.xz.parts.sha256`, concatenate both `.part.00`/`.part.01`, check `sha256sum -c aosp-clang-r450784e-8508608-linux-aarch64.tar.xz.sha256` and `.size`, then `tar -xJf aosp-clang-r450784e-8508608-linux-aarch64.tar.xz`. Repeat only if cache expired or corrupted. 
+
+## Artifact Record: AOSP Clang 17.0.2 Linux ARM64 (2026-11-22)
+- Name: `AOSP Clang 17.0.2 Linux ARM64`
+- Version: `17.0.2-r487747c-10087095`
+- Platform: Linux / glibc 2.35
+- Architecture: native AArch64; not Android/Bionic
+- Run ID: `44999143557`; https://github.com/jepede/build-aosp-clang/actions/runs/44999143557
+- Workflow: `.github/workflows/build-aosp-clang-linux-arm64-multi.yml`
+- Source Lock: `source-locks/r487747c.json`
+- llvm-project SHA: `d9f89f4d16663d5012e5c09495f3b30ece3d2362`
+- llvm_android SHA: `8443a75fcd5c80245b194f6510b98a11098fe7fe`
+- toolchain-utils SHA: `584b8e46d146a2bcfeffd64448a2d8e92904168d`
+- Official Manifest SHA256: `de574a9a4e03f46ad8ad83fbe3bdc7ade5a8599d1031481bb1dc1d4e3bf9de92`
+- Storage Mode: `SPLIT`
+- Original File: `aosp-clang-r487747c-10087095-linux-aarch64.tar.xz`
+- Original Size: `110287280` bytes
+- Original SHA256: `bb269c5d477977ace1cccf73d91e81138ee9387c790da6a3e34cea632e509986`
+- Part Count: `2`
+- Created At: `2026-11-22T08:46:23Z` (manifest); per-part below
+- Expires At: `2027-02-20T07:38:21Z` (actual GitHub API; repository limited 400-day request to 90 days)
+- Verified: all 4 outer ZIP SHA256 values equal GitHub API digests; part raw SHA256/size check against downloadable manifest; 2-part reconstructed XZ matches original SHA256 and size; TAR decompression succeeds; 16 native AArch64 ELF binaries have Linux/glibc `/lib/ld-linux-aarch64.so.1` loader. `BUILD_INFO.json` matches immutable source locks and glibc 2.35; 84/84 smoke checks passed including LLVM AArch64/ARM/BPF/X86 targets, C/C++ execution, LLD, llvm-ar/nm/objdump/objcopy, full/thin LTO+CFI.
+
+| Kind | Artifact Name | Artifact ID | Run ID | File | Raw Size | Raw SHA256 | Outer ZIP Size | Outer ZIP SHA256 | Created At | Expires At |
+|---|---|---:|---:|---|---:|---|---:|---|---|---|
+| part-00 | `aosp-clang-r487747c-linux-aarch64-part-00` | `14746869249` | `44999143557` | `aosp-clang-r487747c-10087095-linux-aarch64.tar.xz.part.00` | 99614720 | `10ae2832c8522c3f2fb3d5cac9113d54324d935ef5b0d9de7f5a9a8fbf3f55eb` | 99614948 | `697af9b4a6848c0b7146143e1c87fedf2af45a3914212de43e559729831a2ab3` | `2026-11-22T08:46:26Z` | `2027-02-20T07:38:21Z` |
+| part-01 | `aosp-clang-r487747c-linux-aarch64-part-01` | `14747510543` | `44999143557` | `aosp-clang-r487747c-10087095-linux-aarch64.tar.xz.part.01` | 10672560 | `ee8c8bb367cb0f470f8ecf94a1def1d0d432a0e3e08b431f3eb088ab30006524` | 10672788 | `4a9b54fe7f5b4a9986119b7b5b319c32d3eec37630d9d402f472d1782ba0b215` | `2026-11-22T08:46:28Z` | `2027-02-20T07:38:21Z` |
+| manifest | `aosp-clang-r487747c-linux-aarch64-manifest` | `14746849415` | `44999143557` | GitHub ZIP | — | — | 1016 | `c14ddfe8bec67258430c73b6d89af6ae3ebedd2cb0d2aaf40374dd45887d47fc` | `2026-11-22T08:46:23Z` | `2027-02-20T07:38:21Z` |
+| evidence | `aosp-clang-r487747c-linux-aarch64-evidence` | `14747525514` | `44999143557` | GitHub ZIP | — | — | 73788 | `236cc6be9903ef9326c56d4c46be6100784408c6fa87157cba099f4fdd3a4a4f` | `2026-11-22T08:46:30Z` | `2027-02-20T07:38:21Z` |
+
+| Name | Version | Platform | Architecture | File/Path | SHA256 |
+|---|---|---|---|---|---|
+| `llvm-symbolizer` | `17.0.2` | Linux / glibc | AArch64 | `clang-r487747c-linux-aarch64/bin/llvm-symbolizer` | `0494300ecdc7b6029e8a0f844e6fe8f6f2eb287e65656ebef2ec0ad13544947c` |
+| `llvm-readobj` | `17.0.2` | Linux / glibc | AArch64 | `clang-r487747c-linux-aarch64/bin/llvm-readobj` | `b16a02f2ae00421ac2c5e8272f1e227c849f43f80791e4bbd81e716c5504f5ce` |
+| `lld` | `17.0.2` | Linux / glibc | AArch64 | `clang-r487747c-linux-aarch64/bin/lld` | `6a1d0a76a150586927724a59949cc89673b2119a9c86d49bd227f75f4d6b48fb` |
+| `clang` | `17.0.2` | Linux / glibc | AArch64 | `clang-r487747c-linux-aarch64/bin/clang` | `a15a5fb4856b34718319bf49e6e9a5c1364a68cb16a4f336e2edd77b8c26df5a` |
+| `llvm-cov` | `17.0.2` | Linux / glibc | AArch64 | `clang-r487747c-linux-aarch64/bin/llvm-cov` | `ad7761be05550ba26ca6f22c89b7e11b1f233caa3a2810ab502fe95e3bc2031b` |
+| `llc` | `17.0.2` | Linux / glibc | AArch64 | `clang-r487747c-linux-aarch64/bin/llc` | `b77a7de849bc26e98c1803b6166fcba797d78b0d860ec262261785c8d8878732` |
+| `llvm-objcopy` | `17.0.2` | Linux / glibc | AArch64 | `clang-r487747c-linux-aarch64/bin/llvm-objcopy` | `0c39beda1785472952212502d266573b95863b3b524c5a4af3dc2c0df695fab2` |
+| `llvm-dis` | `17.0.2` | Linux / glibc | AArch64 | `clang-r487747c-linux-aarch64/bin/llvm-dis` | `8de28916948d8df614636f3d09fbb032b5fa077ca470bf65974f8650375b5c78` |
+| `opt` | `17.0.2` | Linux / glibc | AArch64 | `clang-r487747c-linux-aarch64/bin/opt` | `69668fd00c734d5bac0544f62e9683c5c5d8ca36eb8056193e54e12171ed5fff` |
+| `llvm-strings` | `17.0.2` | Linux / glibc | AArch64 | `clang-r487747c-linux-aarch64/bin/llvm-strings` | `20bd6bb4a17e3177611b53ba18f2d5c41768496c64ac47e8de7fce7b67e437f5` |
+| `llvm-nm` | `17.0.2` | Linux / glibc | AArch64 | `clang-r487747c-linux-aarch64/bin/llvm-nm` | `0a543abb606835d96a847845cd5e8d6a5e00d7471ff35086e739a31000392496` |
+| `llvm-size` | `17.0.2` | Linux / glibc | AArch64 | `clang-r487747c-linux-aarch64/bin/llvm-size` | `39b5cfae3b70188fa2000c9cca989fe33883e723df8ef488532643315078b2be` |
+| `llvm-ar` | `17.0.2` | Linux / glibc | AArch64 | `clang-r487747c-linux-aarch64/bin/llvm-ar` | `f853ece38552b2d763d25d430a9277e763425de56a3b378406801df76132b859` |
+| `llvm-link` | `17.0.2` | Linux / glibc | AArch64 | `clang-r487747c-linux-aarch64/bin/llvm-link` | `2e4686be901d96ac822b00232624b1fae52a42027d2ffc6c64f80924071da733` |
+| `llvm-profdata` | `17.0.2` | Linux / glibc | AArch64 | `clang-r487747c-linux-aarch64/bin/llvm-profdata` | `23c74b1a8ce8242ce4682d3900c9340e7838f2175883172b55bc0815541fdf11` |
+| `llvm-objdump` | `17.0.2` | Linux / glibc | AArch64 | `clang-r487747c-linux-aarch64/bin/llvm-objdump` | `27ae09aa35fce210bbfff2178a69c8ee38128eec8f0face63eb6625f746d2baa` |
+
+Restore on Linux AArch64 with GitHub CLI: download the 3 named Artifacts `aosp-clang-r487747c-linux-aarch64-manifest`, `...-part-00`, `...-part-01` from Run `44999143557`; run `sha256sum -c aosp-clang-r487747c-10087095-linux-aarch64.tar.xz.parts.sha256`, concatenate both `.part.00`/`.part.01`, check `sha256sum -c aosp-clang-r487747c-10087095-linux-aarch64.tar.xz.sha256` and `.size`, then `tar -xJf aosp-clang-r487747c-10087095-linux-aarch64.tar.xz`. Repeat only if cache expired or corrupted. 
+
+## Artifact Record: AOSP Clang 18.0.0 Linux ARM64 (2026-11-22)
+- Name: `AOSP Clang 18.0.0 Linux ARM64`
+- Version: `18.0.0-r510928-11368308`
+- Platform: Linux / glibc 2.35
+- Architecture: native AArch64; not Android/Bionic
+- Run ID: `44999143557`; https://github.com/jepede/build-aosp-clang/actions/runs/44999143557
+- Workflow: `.github/workflows/build-aosp-clang-linux-arm64-multi.yml`
+- Source Lock: `source-locks/r510928.json`
+- llvm-project SHA: `477610d4d0d988e69dbc3fae4fe86bff3f07f2b5`
+- llvm_android SHA: `32255e163e2fad02be80c2308344c9f9b5acc7ed`
+- toolchain-utils SHA: `8eed62767c6a80c3c26359d38d4961069da83813`
+- Official Manifest SHA256: `3a800a445142b3f7cc1d027e51070c3da4824407efe763cd1ff443c2f464a791`
+- Storage Mode: `SPLIT`
+- Original File: `aosp-clang-r510928-11368308-linux-aarch64.tar.xz`
+- Original Size: `112869784` bytes
+- Original SHA256: `f0dcd5a6d6fc16fd050cae7f30e112d19eab44fd505ee05f4934bff5815d8f90`
+- Part Count: `2`
+- Created At: `2026-11-22T08:48:15Z` (manifest); per-part below
+- Expires At: `2027-02-20T07:38:21Z` (actual GitHub API; repository limited 400-day request to 90 days)
+- Verified: all 4 outer ZIP SHA256 values equal GitHub API digests; part raw SHA256/size check against downloadable manifest; 2-part reconstructed XZ matches original SHA256 and size; TAR decompression succeeds; 16 native AArch64 ELF binaries have Linux/glibc `/lib/ld-linux-aarch64.so.1` loader. `BUILD_INFO.json` matches immutable source locks and glibc 2.35; 84/84 smoke checks passed including LLVM AArch64/ARM/BPF/X86 targets, C/C++ execution, LLD, llvm-ar/nm/objdump/objcopy, full/thin LTO+CFI.
+
+| Kind | Artifact Name | Artifact ID | Run ID | File | Raw Size | Raw SHA256 | Outer ZIP Size | Outer ZIP SHA256 | Created At | Expires At |
+|---|---|---:|---:|---|---:|---|---:|---|---|---|
+| part-00 | `aosp-clang-r510928-linux-aarch64-part-00` | `14746963870` | `44999143557` | `aosp-clang-r510928-11368308-linux-aarch64.tar.xz.part.00` | 99614720 | `8995d656a2278233876bea200464b069a1126ee8b34abcc8f6af79477857d864` | 99614946 | `0eef8f1b0e6de383076fcadef376e32b7437a706244f6931b928d4ceb71f8863` | `2026-11-22T08:48:17Z` | `2027-02-20T07:38:21Z` |
+| part-01 | `aosp-clang-r510928-linux-aarch64-part-01` | `14746924241` | `44999143557` | `aosp-clang-r510928-11368308-linux-aarch64.tar.xz.part.01` | 13255064 | `0cd59cda59de9ce67aedaf84691030af9fe2304dbc94d9b68fe9f0f2c2311fc1` | 13255290 | `98c871b66ffbda57e47d7fb62bafdf26cdd8a0056c8138ff3ed933763974cc14` | `2026-11-22T08:48:20Z` | `2027-02-20T07:38:21Z` |
+| manifest | `aosp-clang-r510928-linux-aarch64-manifest` | `14746884579` | `44999143557` | GitHub ZIP | — | — | 1007 | `64424b6f2f3dfa93d62f2ff89cfd9a8d6853563393ad90441a7c71e40214f1f7` | `2026-11-22T08:48:15Z` | `2027-02-20T07:38:21Z` |
+| evidence | `aosp-clang-r510928-linux-aarch64-evidence` | `14746904405` | `44999143557` | GitHub ZIP | — | — | 74411 | `5d282dfe819dcf7d16f960978ba25545019aa2a041b547d7f59baa3ca3c06c5b` | `2026-11-22T08:48:22Z` | `2027-02-20T07:38:21Z` |
+
+| Name | Version | Platform | Architecture | File/Path | SHA256 |
+|---|---|---|---|---|---|
+| `llvm-symbolizer` | `18.0.0` | Linux / glibc | AArch64 | `clang-r510928-linux-aarch64/bin/llvm-symbolizer` | `78c26d7c62861ce06bc640be8189040b7bec698062aac59e4ea210ba872f4348` |
+| `llvm-readobj` | `18.0.0` | Linux / glibc | AArch64 | `clang-r510928-linux-aarch64/bin/llvm-readobj` | `3100e1872dc9eb1aa6004fc403c7f34ff901d16b21dd664701fef89a8e70084c` |
+| `lld` | `18.0.0` | Linux / glibc | AArch64 | `clang-r510928-linux-aarch64/bin/lld` | `37dd26560cc6f2ca6e94fee53b006cd97e8e21aaea641ac54a134633e0923b5b` |
+| `clang` | `18.0.0` | Linux / glibc | AArch64 | `clang-r510928-linux-aarch64/bin/clang` | `c1a65c5fb62fdcba505e79c975c2640f0afabbf43ab317badc8a48d5dbfe86c3` |
+| `llvm-cov` | `18.0.0` | Linux / glibc | AArch64 | `clang-r510928-linux-aarch64/bin/llvm-cov` | `ee9f2dd3e98b023efa72c73f33a625cc297e62e997f4d83084acb11c0a53eb06` |
+| `llc` | `18.0.0` | Linux / glibc | AArch64 | `clang-r510928-linux-aarch64/bin/llc` | `6b23864f5dfb90db7d3a2283e084ac94635a062cb754b8f4f2f4ca803b622baa` |
+| `llvm-objcopy` | `18.0.0` | Linux / glibc | AArch64 | `clang-r510928-linux-aarch64/bin/llvm-objcopy` | `f756c91e15f953b6d10c35b1c792088cd21003397fbb298286388304203c6964` |
+| `llvm-dis` | `18.0.0` | Linux / glibc | AArch64 | `clang-r510928-linux-aarch64/bin/llvm-dis` | `7621fa5c1f3565f8e6c17b02f6335cbfd73894c678c81d94f2c3cef6b66edd9f` |
+| `opt` | `18.0.0` | Linux / glibc | AArch64 | `clang-r510928-linux-aarch64/bin/opt` | `e7093cb5d22988ea80f42ca23d1d923448c8ca8e498f852860f08b9331b14d48` |
+| `llvm-strings` | `18.0.0` | Linux / glibc | AArch64 | `clang-r510928-linux-aarch64/bin/llvm-strings` | `71b1e78b315a8cb4fff6e5bd41592e4a6e06504db0891d36db806b1017351a98` |
+| `llvm-nm` | `18.0.0` | Linux / glibc | AArch64 | `clang-r510928-linux-aarch64/bin/llvm-nm` | `45f377d49720cc799ebfbba239db2d66d093f610599ea27212ebfb9ae80de8cd` |
+| `llvm-size` | `18.0.0` | Linux / glibc | AArch64 | `clang-r510928-linux-aarch64/bin/llvm-size` | `cfdce0bd7e36f4d21ff36af768d41f75f83ba2cfb64c8be7b2186016debc121e` |
+| `llvm-ar` | `18.0.0` | Linux / glibc | AArch64 | `clang-r510928-linux-aarch64/bin/llvm-ar` | `0c3f70eb8d417dfc34c4c50d646d608b8ed6a5f0fad38813a6ca239917ae843c` |
+| `llvm-link` | `18.0.0` | Linux / glibc | AArch64 | `clang-r510928-linux-aarch64/bin/llvm-link` | `242505dc726e25ab7f7cd30d0b79763e8a8c467942a4b0a54a178fcccff0ae5b` |
+| `llvm-profdata` | `18.0.0` | Linux / glibc | AArch64 | `clang-r510928-linux-aarch64/bin/llvm-profdata` | `afb2470fefa2363e036234fadc29e4adc844c11cb4b4b5def13e12fe82d81ee1` |
+| `llvm-objdump` | `18.0.0` | Linux / glibc | AArch64 | `clang-r510928-linux-aarch64/bin/llvm-objdump` | `4cf8988d0509ad22a8009f0acffa082a4bb691938a94985d0795c1ac895184de` |
+
+Restore on Linux AArch64 with GitHub CLI: download the 3 named Artifacts `aosp-clang-r510928-linux-aarch64-manifest`, `...-part-00`, `...-part-01` from Run `44999143557`; run `sha256sum -c aosp-clang-r510928-11368308-linux-aarch64.tar.xz.parts.sha256`, concatenate both `.part.00`/`.part.01`, check `sha256sum -c aosp-clang-r510928-11368308-linux-aarch64.tar.xz.sha256` and `.size`, then `tar -xJf aosp-clang-r510928-11368308-linux-aarch64.tar.xz`. Repeat only if cache expired or corrupted. 
+
+## Artifact Record: AOSP Clang 19.0.1 Linux ARM64 (2026-11-22)
+- Name: `AOSP Clang 19.0.1 Linux ARM64`
+- Version: `19.0.1-r536225-12833971`
+- Platform: Linux / glibc 2.35
+- Architecture: native AArch64; not Android/Bionic
+- Run ID: `44999143557`; https://github.com/jepede/build-aosp-clang/actions/runs/44999143557
+- Workflow: `.github/workflows/build-aosp-clang-linux-arm64-multi.yml`
+- Source Lock: `source-locks/r536225.json`
+- llvm-project SHA: `b3a530ec6537146650e42be89f1089e9a3588460`
+- llvm_android SHA: `43ef7af1325b43e13d926d74a89741d4ace5fcf8`
+- toolchain-utils SHA: `760c253c1ed00ce9abd48f8546f08516e57485fe`
+- Official Manifest SHA256: `55a69b9d07388f2f834c211481c3a5a687b9eabfd438a9644faabd976203feb5`
+- Storage Mode: `SPLIT`
+- Original File: `aosp-clang-r536225-12833971-linux-aarch64.tar.xz`
+- Original Size: `123311708` bytes
+- Original SHA256: `fd240d1af741e0ee748807a89cd4205b0f0df09630f2cd8ea6681822d583b047`
+- Part Count: `2`
+- Created At: `2026-11-22T08:51:24Z` (manifest); per-part below
+- Expires At: `2027-02-20T07:38:21Z` (actual GitHub API; repository limited 400-day request to 90 days)
+- Verified: all 4 outer ZIP SHA256 values equal GitHub API digests; part raw SHA256/size check against downloadable manifest; 2-part reconstructed XZ matches original SHA256 and size; TAR decompression succeeds; 16 native AArch64 ELF binaries have Linux/glibc `/lib/ld-linux-aarch64.so.1` loader. `BUILD_INFO.json` matches immutable source locks and glibc 2.35; 84/84 smoke checks passed including LLVM AArch64/ARM/BPF/X86 targets, C/C++ execution, LLD, llvm-ar/nm/objdump/objcopy, full/thin LTO+CFI.
+
+| Kind | Artifact Name | Artifact ID | Run ID | File | Raw Size | Raw SHA256 | Outer ZIP Size | Outer ZIP SHA256 | Created At | Expires At |
+|---|---|---:|---:|---|---:|---|---:|---|---|---|
+| part-00 | `aosp-clang-r536225-linux-aarch64-part-00` | `14747635907` | `44999143557` | `aosp-clang-r536225-12833971-linux-aarch64.tar.xz.part.00` | 99614720 | `8f12ae6fb2c19bf8d082b5d77acf2e75a95c52f6ffd512a3e9be8cd31343fd57` | 99614946 | `c19b0d387edd59285a8df3cc36f5e923e6fdfff91cb44e2f9e94c1475ebea875` | `2026-11-22T08:51:27Z` | `2027-02-20T07:38:21Z` |
+| part-01 | `aosp-clang-r536225-linux-aarch64-part-01` | `14747556124` | `44999143557` | `aosp-clang-r536225-12833971-linux-aarch64.tar.xz.part.01` | 23696988 | `f934549493c4132e6998eb0680c6576bee8fe57ee8bbf91ea389f1ad7c26a978` | 23697214 | `7db58919c908b8f068b37019284dcb6971e1421db943c62f655212fda91199c4` | `2026-11-22T08:51:29Z` | `2027-02-20T07:38:21Z` |
+| manifest | `aosp-clang-r536225-linux-aarch64-manifest` | `14747890276` | `44999143557` | GitHub ZIP | — | — | 1007 | `6edc8b845dca35b5f7f44b8e96d6855a533975316509079f8ad1f0d7a16b799b` | `2026-11-22T08:51:24Z` | `2027-02-20T07:38:21Z` |
+| evidence | `aosp-clang-r536225-linux-aarch64-evidence` | `14747391591` | `44999143557` | GitHub ZIP | — | — | 77854 | `c958de7ca3172160591f07d9a81d5dfe3aa831b8cffdcf6b571aa9b7f5ef80a2` | `2026-11-22T08:51:31Z` | `2027-02-20T07:38:21Z` |
+
+| Name | Version | Platform | Architecture | File/Path | SHA256 |
+|---|---|---|---|---|---|
+| `llvm-symbolizer` | `19.0.1` | Linux / glibc | AArch64 | `clang-r536225-linux-aarch64/bin/llvm-symbolizer` | `e6f29474551a9d6c243a9c40dfae2e48b5383525f2a1f21af2c12cffe78d9dce` |
+| `llvm-readobj` | `19.0.1` | Linux / glibc | AArch64 | `clang-r536225-linux-aarch64/bin/llvm-readobj` | `68467464616df01ce75924a47859fb49ba8164c393ccebafe39f7b26d9493865` |
+| `lld` | `19.0.1` | Linux / glibc | AArch64 | `clang-r536225-linux-aarch64/bin/lld` | `63bbc2b00b5e487b0a132651646418acb904711e388b679b730c44f0407349bc` |
+| `clang` | `19.0.1` | Linux / glibc | AArch64 | `clang-r536225-linux-aarch64/bin/clang` | `3a23a008189e20176186bc0c7d06ca89ad6439f953acab7cc2fa025697391bcf` |
+| `llvm-cov` | `19.0.1` | Linux / glibc | AArch64 | `clang-r536225-linux-aarch64/bin/llvm-cov` | `6bc107eef85fdd0804f3fa87db337cf764ee9af855db4c3f664b6354a1951e54` |
+| `llc` | `19.0.1` | Linux / glibc | AArch64 | `clang-r536225-linux-aarch64/bin/llc` | `1163f49b00d8638b7ad4acec9dee3e1d32a493677aad520ea7e3b2d9c6da1b98` |
+| `llvm-objcopy` | `19.0.1` | Linux / glibc | AArch64 | `clang-r536225-linux-aarch64/bin/llvm-objcopy` | `d756875785241ebc27755ac8aee2bf3385c46a1645b3f82fd2f5081293db85a9` |
+| `llvm-dis` | `19.0.1` | Linux / glibc | AArch64 | `clang-r536225-linux-aarch64/bin/llvm-dis` | `7e4dc595b5f5f428eebaae3e96454378699fd8df1c8e506224f4ab68571c2bb7` |
+| `opt` | `19.0.1` | Linux / glibc | AArch64 | `clang-r536225-linux-aarch64/bin/opt` | `f34186d293c66ba6d75a6172d761fd6164a9e8c42aa552dadcb68dd6f7999692` |
+| `llvm-strings` | `19.0.1` | Linux / glibc | AArch64 | `clang-r536225-linux-aarch64/bin/llvm-strings` | `a460048aaf7001485f45a03250a01c034ee369494df9517e887442f60c223eef` |
+| `llvm-nm` | `19.0.1` | Linux / glibc | AArch64 | `clang-r536225-linux-aarch64/bin/llvm-nm` | `9ce1a463db34f52c578d140886aba7dcb214570bba25c7f3c6a448a037932535` |
+| `llvm-size` | `19.0.1` | Linux / glibc | AArch64 | `clang-r536225-linux-aarch64/bin/llvm-size` | `d85bd48c7a1e7845ae406aab122bf55be8d6adacc2100c11c1fe393fd89df10c` |
+| `llvm-ar` | `19.0.1` | Linux / glibc | AArch64 | `clang-r536225-linux-aarch64/bin/llvm-ar` | `e089da36ccb2afdf80e49321f81e6d8ec1287db91e4f5e0eb25ace230b75d2c7` |
+| `llvm-link` | `19.0.1` | Linux / glibc | AArch64 | `clang-r536225-linux-aarch64/bin/llvm-link` | `05a6cd4f62e3f925f293b17fde528050e1c54266e0c1fa84e0f1e48a19198618` |
+| `llvm-profdata` | `19.0.1` | Linux / glibc | AArch64 | `clang-r536225-linux-aarch64/bin/llvm-profdata` | `babe7161ad11637b7eda085e23e394f566bf6812f108099163e44da006e955e8` |
+| `llvm-objdump` | `19.0.1` | Linux / glibc | AArch64 | `clang-r536225-linux-aarch64/bin/llvm-objdump` | `c66b3691dd21edf84558f4b754e766beb23122b69afa7f7f8980f88b5025faab` |
+
+Restore on Linux AArch64 with GitHub CLI: download the 3 named Artifacts `aosp-clang-r536225-linux-aarch64-manifest`, `...-part-00`, `...-part-01` from Run `44999143557`; run `sha256sum -c aosp-clang-r536225-12833971-linux-aarch64.tar.xz.parts.sha256`, concatenate both `.part.00`/`.part.01`, check `sha256sum -c aosp-clang-r536225-12833971-linux-aarch64.tar.xz.sha256` and `.size`, then `tar -xJf aosp-clang-r536225-12833971-linux-aarch64.tar.xz`. Repeat only if cache expired or corrupted. 
+
+## Artifact Record: AOSP Clang 22.0.1 Linux ARM64 (2026-11-22)
+- Name: `AOSP Clang 22.0.1 Linux ARM64`
+- Version: `22.0.1-r584948c-15323222`
+- Platform: Linux / glibc 2.35
+- Architecture: native AArch64; not Android/Bionic
+- Run ID: `44999143557`; https://github.com/jepede/build-aosp-clang/actions/runs/44999143557
+- Workflow: `.github/workflows/build-aosp-clang-linux-arm64-multi.yml`
+- Source Lock: `source-locks/r584948c.json`
+- llvm-project SHA: `2d65e4108033380e6fe8e08b1f1826cd2bfb0c99`
+- llvm_android SHA: `3d140cfa9eff0772fb63084a8313cdf144d1a2dc`
+- toolchain-utils SHA: `9b4f94761eea83b6edd1b59f485cddff6bd01b38`
+- Official Manifest SHA256: `7b0f0e2efb697612b6226ed78752f209287ff10a8ab486b22ff725246b5c575b`
+- Storage Mode: `SPLIT`
+- Original File: `aosp-clang-r584948c-15323222-linux-aarch64.tar.xz`
+- Original Size: `134384844` bytes
+- Original SHA256: `f1bc84005936d0f87b628b937557e7e85365c0573daed7c812c0598b5c6a8869`
+- Part Count: `2`
+- Created At: `2026-11-22T09:04:43Z` (manifest); per-part below
+- Expires At: `2027-02-20T07:38:21Z` (actual GitHub API; repository limited 400-day request to 90 days)
+- Verified: all 4 outer ZIP SHA256 values equal GitHub API digests; part raw SHA256/size check against downloadable manifest; 2-part reconstructed XZ matches original SHA256 and size; TAR decompression succeeds; 16 native AArch64 ELF binaries have Linux/glibc `/lib/ld-linux-aarch64.so.1` loader. `BUILD_INFO.json` matches immutable source locks and glibc 2.35; 84/84 smoke checks passed including LLVM AArch64/ARM/BPF/X86 targets, C/C++ execution, LLD, llvm-ar/nm/objdump/objcopy, full/thin LTO+CFI.
+
+| Kind | Artifact Name | Artifact ID | Run ID | File | Raw Size | Raw SHA256 | Outer ZIP Size | Outer ZIP SHA256 | Created At | Expires At |
+|---|---|---:|---:|---|---:|---|---:|---|---|---|
+| part-00 | `aosp-clang-r584948c-linux-aarch64-part-00` | `14747752572` | `44999143557` | `aosp-clang-r584948c-15323222-linux-aarch64.tar.xz.part.00` | 99614720 | `88d7187550c0a9d941361b0ca7744305c1bc1d961ed406e39cb9756a8b97e9c8` | 99614948 | `229f8fd2ba562b84dda60f40c37834343fb12c55a856d05380bd464eb446e24d` | `2026-11-22T09:04:45Z` | `2027-02-20T07:38:21Z` |
+| part-01 | `aosp-clang-r584948c-linux-aarch64-part-01` | `14747553056` | `44999143557` | `aosp-clang-r584948c-15323222-linux-aarch64.tar.xz.part.01` | 34770124 | `08b6311cdf614205fd5ec37d6619f645a238f30a5ee81233ccbc59ba83e4a515` | 34770352 | `41f29f7f7d9719fbd51abe21d7b7a2eda44dd10304dbdf2fe9accb1442eb7378` | `2026-11-22T09:04:47Z` | `2027-02-20T07:38:21Z` |
+| manifest | `aosp-clang-r584948c-linux-aarch64-manifest` | `14747687610` | `44999143557` | GitHub ZIP | — | — | 1016 | `3246e39f5e1746d7430e0f98692231a139e6a4f0a6d1e03622f0abf3d2e9ef73` | `2026-11-22T09:04:43Z` | `2027-02-20T07:38:21Z` |
+| evidence | `aosp-clang-r584948c-linux-aarch64-evidence` | `14748235173` | `44999143557` | GitHub ZIP | — | — | 73798 | `6e95cd55dcbb5b0f05841d74d4baa28f6330e80fc3cbaeda8f78ff3abbd753ad` | `2026-11-22T09:04:50Z` | `2027-02-20T07:38:21Z` |
+
+| Name | Version | Platform | Architecture | File/Path | SHA256 |
+|---|---|---|---|---|---|
+| `llvm-symbolizer` | `22.0.1` | Linux / glibc | AArch64 | `clang-r584948c-linux-aarch64/bin/llvm-symbolizer` | `21b980dd457d94338fc2a42fa1c9ef4418bc26b1fae1b726bfdea926904ef3ea` |
+| `llvm-readobj` | `22.0.1` | Linux / glibc | AArch64 | `clang-r584948c-linux-aarch64/bin/llvm-readobj` | `170b2be66394b8750330eebe20e27787ff327e34c35edccc6b305768d080bb42` |
+| `lld` | `22.0.1` | Linux / glibc | AArch64 | `clang-r584948c-linux-aarch64/bin/lld` | `04ce60b78698ad6975416c8b3bf1cb4d43b76ea831038d358bb4df6fd55a8195` |
+| `clang` | `22.0.1` | Linux / glibc | AArch64 | `clang-r584948c-linux-aarch64/bin/clang` | `1ef50d6a8d4b067df0bd0807365617d5a85caa0fda5b1b31b6129a052630b062` |
+| `llvm-cov` | `22.0.1` | Linux / glibc | AArch64 | `clang-r584948c-linux-aarch64/bin/llvm-cov` | `76694da7e10773064b5ae84b976128eef7ec4832310cd7d9cbeeb84e24e263d5` |
+| `llc` | `22.0.1` | Linux / glibc | AArch64 | `clang-r584948c-linux-aarch64/bin/llc` | `57e0de2df7b0f1c0534b8bdc3299fe0ec7d0f8fe46188e760274464413a4860b` |
+| `llvm-objcopy` | `22.0.1` | Linux / glibc | AArch64 | `clang-r584948c-linux-aarch64/bin/llvm-objcopy` | `a82ace3911919c2d9a7789fec2149083875529ab325e58bc7a71b908822c3513` |
+| `llvm-dis` | `22.0.1` | Linux / glibc | AArch64 | `clang-r584948c-linux-aarch64/bin/llvm-dis` | `ced529751d6191960125c11c7f40882339f5521922aff5934f8b8f1aa9f1ef25` |
+| `opt` | `22.0.1` | Linux / glibc | AArch64 | `clang-r584948c-linux-aarch64/bin/opt` | `4b57b3fd835f1121a5deb635c324ff7dd523e97ec568143e5ecf06c9304f31df` |
+| `llvm-strings` | `22.0.1` | Linux / glibc | AArch64 | `clang-r584948c-linux-aarch64/bin/llvm-strings` | `e2869d36681809298d19a2825fa17056e6c5394a3a897736accdfc52eb6c85f7` |
+| `llvm-nm` | `22.0.1` | Linux / glibc | AArch64 | `clang-r584948c-linux-aarch64/bin/llvm-nm` | `b7fcb2836cd620d7b91903552d2d2474d1de7ed3fc408af5e59d416c1f768924` |
+| `llvm-size` | `22.0.1` | Linux / glibc | AArch64 | `clang-r584948c-linux-aarch64/bin/llvm-size` | `7a6c10d5c141744b81f12677ddaa0b8a92e727b9b3fd5358389cdd089ec06c02` |
+| `llvm-ar` | `22.0.1` | Linux / glibc | AArch64 | `clang-r584948c-linux-aarch64/bin/llvm-ar` | `a668376ec78ca55587d2b65680e8f79bf4c98f05563b6d4e06eec17adba42a0f` |
+| `llvm-link` | `22.0.1` | Linux / glibc | AArch64 | `clang-r584948c-linux-aarch64/bin/llvm-link` | `f736c1818066f5fd0802afb42bd41edff874b9981e5446c801487c201cac68f4` |
+| `llvm-profdata` | `22.0.1` | Linux / glibc | AArch64 | `clang-r584948c-linux-aarch64/bin/llvm-profdata` | `5ea9d8ae77e2ee04230f4e771369943f19c29a54bb1dcd396b267611737984aa` |
+| `llvm-objdump` | `22.0.1` | Linux / glibc | AArch64 | `clang-r584948c-linux-aarch64/bin/llvm-objdump` | `ca515aeaa5365fc6e48bb5c000b4266a383a6b70657b6e805518a7960833fd63` |
+
+Restore on Linux AArch64 with GitHub CLI: download the 3 named Artifacts `aosp-clang-r584948c-linux-aarch64-manifest`, `...-part-00`, `...-part-01` from Run `44999143557`; run `sha256sum -c aosp-clang-r584948c-15323222-linux-aarch64.tar.xz.parts.sha256`, concatenate both `.part.00`/`.part.01`, check `sha256sum -c aosp-clang-r584948c-15323222-linux-aarch64.tar.xz.sha256` and `.size`, then `tar -xJf aosp-clang-r584948c-15323222-linux-aarch64.tar.xz`. Repeat only if cache expired or corrupted. 
+
