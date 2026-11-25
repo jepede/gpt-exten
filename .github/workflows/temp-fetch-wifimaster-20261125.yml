@@ -1,0 +1,121 @@
+name: Temporary fetch WiFi Master Android 5.2.56
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/temp-fetch-wifimaster-20261125.yml']
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Discover public download links and verify APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          export AAPT="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -name aapt -type f | sort -V | tail -1)"
+          export APKSIGNER="$(dirname "$AAPT")/apksigner"
+          test -x "$AAPT"
+          test -x "$APKSIGNER"
+          python3 - <<'PY'
+          import html, json, re, os, hashlib, pathlib, subprocess, zipfile, urllib.parse, datetime, requests
+          pkg = "com.snda.wifilocating"
+          version = "5.2.56"
+          sources = [
+              ("Tencent MyApp", f"https://sj.qq.com/appdetail/{pkg}"),
+              ("Tencent MyApp", f"https://a.app.qq.com/o/simple.jsp?pkgname={pkg}"),
+              ("Tencent MyApp", f"https://android.myapp.com/myapp/detail.htm?apkName={pkg}"),
+              ("Sogou MyApp", "https://xiazai.sogou.com/as/detail?cid=52&docid=-4236147775582805280&pid=34"),
+              ("Vendor", "https://cn.wifi.com/wifimaster/versions.html"),
+              ("Vendor", "https://wifi.com/v3/"),
+              ("Mirror", "https://www.downkuai.com/android/82941.html"),
+              ("Mirror", "https://get.downkuai.com/download/82941"),
+          ]
+          ua = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+          s = requests.Session()
+          s.headers.update({"User-Agent":ua, "Accept":"*/*"})
+          candidates = {}
+          def permitted(url):
+              u = urllib.parse.urlparse(url)
+              return u.scheme in ("http","https") and any(u.hostname == d or (u.hostname or "").endswith("."+d) for d in ("qq.com","myapp.com","gtimg.com","sogou.com","wifi.com","ttwifi.net","downkuai.com"))
+          def add(url, source, ref):
+              if url.startswith("//"): url = "https:"+url
+              if permitted(url) and url not in candidates:
+                  candidates[url] = (source, ref)
+          for source, page in sources:
+              try:
+                  with s.get(page,timeout=(8,15),stream=True) as r:
+                      print("PAGE", source, r.status_code, r.url, flush=True)
+                      r.raise_for_status()
+                      if "android.package" in r.headers.get("Content-Type","") or ".apk" in urllib.parse.urlparse(r.url).path.lower():
+                          add(r.url, source, page)
+                          continue
+                      b = next(r.iter_content(2*1024*1024), b"")
+                      t = b.decode("utf-8", errors="replace")
+                      t = html.unescape(t).replace(r"\/", "/").replace(r"\u002F","/").replace(r"\u002f","/").replace(r"\u0026","&").replace(r"\u003d","=")
+                      for match in re.findall(r'(?:https?://|//)[^\s"\'<>\\]+',t):
+                          if ".apk" in match.lower() and not match.endswith(".png"):
+                              add(match,source,page)
+              except Exception as e: print("PAGE ERROR", page, str(e), flush=True)
+          def rank(url):
+              source, _ = candidates[url]
+              return (int(source=="Tencent MyApp")*10 + int(source=="Vendor")*5 + int(version in url)*20 + int(pkg in url)*10)
+          urls = sorted(candidates, key=rank, reverse=True)
+          print("CANDIDATES",len(urls),flush=True)
+          for url in urls[:18]:
+              source,ref = candidates[url]
+              print("TRY",source,url,flush=True)
+              tmp=pathlib.Path("candidate.apk")
+              try:
+                  with s.get(url,headers={"Referer":ref},timeout=(8,20),stream=True) as r:
+                      r.raise_for_status()
+                      chunks=r.iter_content(1024*1024)
+                      first=next(chunks,b"")
+                      if not first.startswith(b"PK\x03\x04"): raise ValueError("not ZIP")
+                      size=len(first)
+                      with tmp.open("wb") as f:
+                          f.write(first)
+                          for b in chunks:
+                              size+=len(b)
+                              if size>150*1024*1024: raise ValueError("unexpected file size")
+                              f.write(b)
+                      final_url=r.url
+                  with zipfile.ZipFile(tmp) as z:
+                      names=z.namelist()
+                      assert "AndroidManifest.xml" in names
+                      assert z.testzip() is None
+                      abis=sorted({n.split("/")[1] for n in names if n.startswith("lib/") and n.count("/")>1 and n.endswith(".so")})
+                  badging=subprocess.check_output([os.environ["AAPT"],"dump","badging",str(tmp)],text=True)
+                  print(badging.splitlines()[0], flush=True)
+                  assert f"name='{pkg}'" in badging.splitlines()[0] and f"versionName='{version}'" in badging.splitlines()[0]
+                  assert "arm64-v8a" in abis, abis
+                  sig=subprocess.check_output([os.environ["APKSIGNER"],"verify","--verbose","--print-certs",str(tmp)],text=True,stderr=subprocess.STDOUT)
+                  sha=hashlib.file_digest(tmp.open("rb"),"sha256").hexdigest()
+                  md5=hashlib.file_digest(tmp.open("rb"),"md5").hexdigest()
+                  if source=="Mirror":
+                      assert md5=="44d8fcc5618f69c4b6e9c0ff5caf5de6", "mirror published MD5 mismatch"
+                  result=pathlib.Path("out")/f"WiFiMaster-{version}.apk"
+                  tmp.rename(result)
+                  meta={"package":pkg,"version":version,"source":source,"source_page":ref,"source_url":final_url,"size":size,"sha256":sha,"md5":md5,"abis":abis,"created_at":datetime.datetime.now(datetime.timezone.utc).isoformat()}
+                  pathlib.Path("out/metadata.json").write_text(json.dumps(meta,indent=2))
+                  pathlib.Path("out/badging.txt").write_text(badging)
+                  pathlib.Path("out/signature.txt").write_text(sig)
+                  print(json.dumps(meta,indent=2),sig,flush=True)
+                  assert size < 100*1024*1024
+                  break
+              except Exception as e:
+                  print("REJECT",str(e),flush=True)
+                  tmp.unlink(missing_ok=True)
+          else:
+              raise SystemExit("No verified target-version APK found")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wifimaster-5.2.56-temp
+          path: out/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
