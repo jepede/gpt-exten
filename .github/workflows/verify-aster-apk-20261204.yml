@@ -1,0 +1,36 @@
+name: Temporary Aster APK verification
+on:
+  push:
+    paths:
+      - '.github/workflows/verify-aster-apk-20261204.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch official APK and calculate digest
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --show-error --silent --location --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 120 -w 'Final URL: %{url_effective}\nHTTP status: %{http_code}\n' -o aster.apk 'https://download.asterdex.com/build/aster-latest.apk' | tee report.txt
+          file aster.apk | tee -a report.txt
+          unzip -tq aster.apk | tail -n 1 | tee -a report.txt
+          sha256sum aster.apk | tee -a report.txt
+          stat -c 'Bytes: %s' aster.apk | tee -a report.txt
+          if [[ -n "${ANDROID_HOME:-}" ]]; then
+            signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner 2>/dev/null | sort -V | tail -n 1)"
+            if [[ -n "$signer" ]]; then
+              "$signer" verify --verbose --print-certs aster.apk 2>&1 | tee -a report.txt || true
+              if [[ -x "$(dirname "$signer")/aapt" ]]; then
+                "$(dirname "$signer")/aapt" dump badging aster.apk | head -n 4 | tee -a report.txt || true
+              fi
+            fi
+          fi
+      - name: Upload verification report only
+        uses: actions/upload-artifact@v4
+        with:
+          name: aster-apk-verification-report
+          path: report.txt
+          retention-days: 1
