@@ -1,0 +1,36 @@
+name: Aster APK signing lineage check
+on:
+  push:
+    paths:
+      - '.github/workflows/check-aster-lineage-20261204.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Inspect signing certificate lineage without executing APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --show-error --silent --location --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 120 -o aster.apk 'https://download.asterdex.com/build/aster-latest.apk'
+          printf '%s  aster.apk\n' 'a2ba0bb0576c8567687d6e18ed92f3c58a253a963ffca21e32aae10176b03df8' | sha256sum -c | tee report.txt
+          signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          "$signer" verify --verbose --print-certs aster.apk 2>&1 | tee -a report.txt
+          set +e
+          "$signer" lineage --in aster.apk --print-certs -v 2>&1 | tee -a report.txt
+          code=${PIPESTATUS[0]}
+          set -e
+          echo "Lineage exit code: $code" | tee -a report.txt
+          for domain in www.asterdex.com asterdex.com; do
+            echo "Digital Asset Links: $domain" | tee -a report.txt
+            curl -fsSL --proto '=https' --proto-redir '=https' --max-time 15 "https://$domain/.well-known/assetlinks.json" | head -c 20000 | tee -a report.txt || true
+            echo | tee -a report.txt
+          done
+      - name: Retain report only
+        uses: actions/upload-artifact@v4
+        with:
+          name: aster-signing-lineage-report
+          path: report.txt
+          retention-days: 1
