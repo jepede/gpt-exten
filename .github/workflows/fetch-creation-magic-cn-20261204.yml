@@ -1,0 +1,641 @@
+name: Fetch Creation and Magic CN Android APK for static analysis
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/fetch-creation-magic-cn-20261204.yml']
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Discover, download, verify and split APK
+        id: prepare
+        shell: bash
+        run: |
+          set -euo pipefail
+          export AAPT="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -name aapt -type f | sort -V | tail -1)"
+          export APKSIGNER="$(dirname "$AAPT")/apksigner"
+          test -x "$AAPT"
+          test -x "$APKSIGNER"
+          python3 - <<'PY'
+          import html, re, os, hashlib, pathlib, subprocess, zipfile, urllib.parse, datetime, json, requests
+          pkg="com.hero.sm.android.hero"
+          pages=[
+           ("vendor","https://sm.yingxiong.com/"),
+           ("vendor","https://sm.yingxiong.com/m/"),
+           ("vendor","https://sm.yingxiong.com/m/?channel_name=t"),
+           ("vendor","https://sm.yingxiong.com/index.html"),
+           ("store",f"https://sj.qq.com/appdetail/{pkg}"),
+           ("store",f"https://android.myapp.com/myapp/detail.htm?apkName={pkg}"),
+           ("mirror","https://www.qqtf.com/azyx/8315.html"),
+           ("mirror","https://www.yixui.com/android/2929.html"),
+           ("mirror","https://m.tdxz.net/azyx/107.html")
+          ]
+          s=requests.Session()
+          s.headers["User-Agent"]="Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+          candidates={}
+          visited=set()
+          def add(url,source,ref):
+              u=urllib.parse.urlparse(url)
+              if u.scheme in ("https","http") and u.hostname and not u.username:
+                  candidates.setdefault(url,(source,ref))
+          def page(source,url,depth=0):
+              if url in visited: return
+              visited.add(url)
+              try:
+                  with s.get(url,timeout=(10,18),stream=True) as r:
+                      print("PAGE",source,r.status_code,r.url,flush=True)
+                      r.raise_for_status()
+                      if "android.package" in r.headers.get("Content-Type","") or ".apk" in urllib.parse.urlparse(r.url).path.lower():
+                          add(r.url,source,url); return
+                      raw=next(r.iter_content(3*1024*1024),b"")
+                      if raw.startswith(b"PK\x03\x04"): add(r.url,source,url); return
+                      t=html.unescape(raw.decode("utf-8",errors="replace")).replace(r"\/","/").replace(r"\u002F","/").replace(r"\u0026","&").replace(r"\u003d","=")
+                      for m in re.findall(r'(?:https?://|//)[^\s"\'<>\\]+',t):
+                          if ".apk" in m.lower() or ("download" in m.lower() and source=="vendor" and ("yingxiong.com" in m or "hero.com" in m)):
+                              add(urllib.parse.urljoin(r.url,m),source,url)
+                      for m in re.findall(r'(?:href|src)\s*=\s*["\']([^"\']+)["\']',t,re.I):
+                          u=urllib.parse.urljoin(r.url,m)
+                          if ".apk" in m.lower(): add(u,source,url)
+                          elif depth==0 and source=="vendor" and ".js" in urllib.parse.urlparse(u).path and urllib.parse.urlparse(u).hostname and urllib.parse.urlparse(u).hostname.endswith(("yingxiong.com","hero.com")) and not re.search(r'jquery|swiper|animate|vue|babel',u,re.I):
+                              page(source,u,1)
+              except Exception as e: print("PAGE ERROR",url,str(e),flush=True)
+          for a,b in pages: page(a,b)
+          def rank(item):
+              u,(src,ref)=item
+              return ({"vendor":100,"store":50,"mirror":0}[src]+20*("1.0.0890" in u)+10*(pkg in u)+5*(".apk" in u.lower()))
+          print("CANDIDATES",json.dumps(list(candidates.items()),ensure_ascii=False),flush=True)
+          aapt=os.environ["AAPT"]; apksigner=os.environ["APKSIGNER"]
+          p=pathlib.Path("candidate.apk")
+          for url,(source,ref) in sorted(candidates.items(),key=rank,reverse=True)[:20]:
+              try:
+                  print("TRY",source,url,flush=True)
+                  with s.get(url,headers={"Referer":ref},timeout=(12,40),stream=True) as r:
+                      r.raise_for_status()
+                      it=r.iter_content(4*1024*1024); first=next(it,b"")
+                      if not first.startswith(b"PK\x03\x04"): raise ValueError("not ZIP/APK")
+                      h=hashlib.sha256(); md=hashlib.md5(); size=0
+                      with p.open("wb") as f:
+                          for b in __import__("itertools").chain([first],it):
+                              size+=len(b)
+                              if size>5*1024**3: raise ValueError("size exceeds bound")
+                              f.write(b); h.update(b); md.update(b)
+                      final_url=r.url
+                  with zipfile.ZipFile(p) as z:
+                      names=z.namelist()
+                      assert "AndroidManifest.xml" in names
+                      assert "lib/arm64-v8a/libil2cpp.so" in names, "no ARM64 libil2cpp"
+                      assert z.testzip() is None
+                  badging=subprocess.check_output([aapt,"dump","badging",str(p)],text=True)
+                  line=badging.splitlines()[0]
+                  print(line,flush=True)
+                  assert f"name='{pkg}'" in line, "wrong package"
+                  version=re.search(r"versionName='([^']+)'",line).group(1)
+                  sig=subprocess.check_output([apksigner,"verify","--verbose","--print-certs",str(p)],text=True,stderr=subprocess.STDOUT)
+                  out=pathlib.Path("out"); out.mkdir(exist_ok=True)
+                  meta={"name":"Creation and Magic CN Android APK","package":pkg,"version":version,"source":source,"source_page":ref,"source_url":final_url,"size":size,"sha256":h.hexdigest(),"md5":md.hexdigest(),"created_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"platform":"Android","architecture":"arm64-v8a","original_file":"creation-magic.apk","parts":[],"core":[]}
+                  # Extract analysis files separately, preserving APK paths and validating ZIP CRC.
+                  with zipfile.ZipFile(p) as z:
+                      for info in z.infolist():
+                          n=info.filename
+                          if (n in ("lib/arm64-v8a/libil2cpp.so","lib/arm64-v8a/libunity.so","AndroidManifest.xml") or n.endswith("/global-metadata.dat") or n.endswith("/globalgamemanagers") or n.endswith("/boot.config") or n.endswith("/il2cpp_data/Metadata/global-metadata.dat")) and not info.is_dir():
+                              target=out/"core"/n
+                              target.parent.mkdir(parents=True,exist_ok=True)
+                              with z.open(info) as f,target.open("wb") as g: __import__("shutil").copyfileobj(f,g)
+                              meta["core"].append({"path":n,"size":target.stat().st_size,"sha256":hashlib.file_digest(target.open("rb"),"sha256").hexdigest()})
+                  # Full APK and compressed core archives, each part independently below 100 MiB.
+                  subprocess.run(["tar","-C","out/core","-czf","core.tar.gz","."],check=True)
+                  for src,prefix,key in [(p,"apk","parts"),(pathlib.Path("core.tar.gz"),"core","core_parts")]:
+                      dest=out/prefix; dest.mkdir(exist_ok=True)
+                      meta.setdefault(key,[])
+                      combined=hashlib.sha256()
+                      with src.open("rb") as f:
+                          i=0
+                          while b:=f.read(100*1024*1024):
+                              name=f"{prefix}.part.{i:02d}"
+                              (dest/name).write_bytes(b)
+                              combined.update(b)
+                              meta[key].append({"index":i,"file":name,"size":len(b),"sha256":hashlib.sha256(b).hexdigest()})
+                              i+=1
+                      assert combined.hexdigest()==hashlib.file_digest(src.open("rb"),"sha256").hexdigest()
+                      if prefix=="core": meta["core_tar_sha256"]=combined.hexdigest()
+                  (out/"manifest.json").write_text(json.dumps(meta,indent=2,ensure_ascii=False)+"\n")
+                  (out/"badging.txt").write_text(badging)
+                  (out/"signature.txt").write_text(sig)
+                  print("VERIFIED",json.dumps(meta,ensure_ascii=False),flush=True)
+                  with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+                      f.write(f"apk_count={len(meta['parts'])}\ncore_count={len(meta['core_parts'])}\n")
+                  break
+              except Exception as e:
+                  print("REJECT",str(e),flush=True)
+                  p.unlink(missing_ok=True)
+          else: raise SystemExit("No verified candidate APK found")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: creation-magic-20261204-manifest
+          path: |
+            out/manifest.json
+            out/badging.txt
+            out/signature.txt
+          if-no-files-found: error
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.core_count) > 0 }}
+        with:
+          name: creation-magic-20261204-core-00
+          path: out/core/core.part.00
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.core_count) > 1 }}
+        with:
+          name: creation-magic-20261204-core-01
+          path: out/core/core.part.01
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.core_count) > 2 }}
+        with:
+          name: creation-magic-20261204-core-02
+          path: out/core/core.part.02
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.core_count) > 3 }}
+        with:
+          name: creation-magic-20261204-core-03
+          path: out/core/core.part.03
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.core_count) > 4 }}
+        with:
+          name: creation-magic-20261204-core-04
+          path: out/core/core.part.04
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.core_count) > 5 }}
+        with:
+          name: creation-magic-20261204-core-05
+          path: out/core/core.part.05
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.core_count) > 6 }}
+        with:
+          name: creation-magic-20261204-core-06
+          path: out/core/core.part.06
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.core_count) > 7 }}
+        with:
+          name: creation-magic-20261204-core-07
+          path: out/core/core.part.07
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.core_count) > 8 }}
+        with:
+          name: creation-magic-20261204-core-08
+          path: out/core/core.part.08
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.core_count) > 9 }}
+        with:
+          name: creation-magic-20261204-core-09
+          path: out/core/core.part.09
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 0 }}
+        with:
+          name: creation-magic-20261204-apk-00
+          path: out/apk/apk.part.00
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 1 }}
+        with:
+          name: creation-magic-20261204-apk-01
+          path: out/apk/apk.part.01
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 2 }}
+        with:
+          name: creation-magic-20261204-apk-02
+          path: out/apk/apk.part.02
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 3 }}
+        with:
+          name: creation-magic-20261204-apk-03
+          path: out/apk/apk.part.03
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 4 }}
+        with:
+          name: creation-magic-20261204-apk-04
+          path: out/apk/apk.part.04
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 5 }}
+        with:
+          name: creation-magic-20261204-apk-05
+          path: out/apk/apk.part.05
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 6 }}
+        with:
+          name: creation-magic-20261204-apk-06
+          path: out/apk/apk.part.06
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 7 }}
+        with:
+          name: creation-magic-20261204-apk-07
+          path: out/apk/apk.part.07
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 8 }}
+        with:
+          name: creation-magic-20261204-apk-08
+          path: out/apk/apk.part.08
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 9 }}
+        with:
+          name: creation-magic-20261204-apk-09
+          path: out/apk/apk.part.09
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 10 }}
+        with:
+          name: creation-magic-20261204-apk-10
+          path: out/apk/apk.part.10
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 11 }}
+        with:
+          name: creation-magic-20261204-apk-11
+          path: out/apk/apk.part.11
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 12 }}
+        with:
+          name: creation-magic-20261204-apk-12
+          path: out/apk/apk.part.12
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 13 }}
+        with:
+          name: creation-magic-20261204-apk-13
+          path: out/apk/apk.part.13
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 14 }}
+        with:
+          name: creation-magic-20261204-apk-14
+          path: out/apk/apk.part.14
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 15 }}
+        with:
+          name: creation-magic-20261204-apk-15
+          path: out/apk/apk.part.15
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 16 }}
+        with:
+          name: creation-magic-20261204-apk-16
+          path: out/apk/apk.part.16
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 17 }}
+        with:
+          name: creation-magic-20261204-apk-17
+          path: out/apk/apk.part.17
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 18 }}
+        with:
+          name: creation-magic-20261204-apk-18
+          path: out/apk/apk.part.18
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 19 }}
+        with:
+          name: creation-magic-20261204-apk-19
+          path: out/apk/apk.part.19
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 20 }}
+        with:
+          name: creation-magic-20261204-apk-20
+          path: out/apk/apk.part.20
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 21 }}
+        with:
+          name: creation-magic-20261204-apk-21
+          path: out/apk/apk.part.21
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 22 }}
+        with:
+          name: creation-magic-20261204-apk-22
+          path: out/apk/apk.part.22
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 23 }}
+        with:
+          name: creation-magic-20261204-apk-23
+          path: out/apk/apk.part.23
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 24 }}
+        with:
+          name: creation-magic-20261204-apk-24
+          path: out/apk/apk.part.24
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 25 }}
+        with:
+          name: creation-magic-20261204-apk-25
+          path: out/apk/apk.part.25
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 26 }}
+        with:
+          name: creation-magic-20261204-apk-26
+          path: out/apk/apk.part.26
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 27 }}
+        with:
+          name: creation-magic-20261204-apk-27
+          path: out/apk/apk.part.27
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 28 }}
+        with:
+          name: creation-magic-20261204-apk-28
+          path: out/apk/apk.part.28
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 29 }}
+        with:
+          name: creation-magic-20261204-apk-29
+          path: out/apk/apk.part.29
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 30 }}
+        with:
+          name: creation-magic-20261204-apk-30
+          path: out/apk/apk.part.30
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 31 }}
+        with:
+          name: creation-magic-20261204-apk-31
+          path: out/apk/apk.part.31
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 32 }}
+        with:
+          name: creation-magic-20261204-apk-32
+          path: out/apk/apk.part.32
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 33 }}
+        with:
+          name: creation-magic-20261204-apk-33
+          path: out/apk/apk.part.33
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 34 }}
+        with:
+          name: creation-magic-20261204-apk-34
+          path: out/apk/apk.part.34
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 35 }}
+        with:
+          name: creation-magic-20261204-apk-35
+          path: out/apk/apk.part.35
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 36 }}
+        with:
+          name: creation-magic-20261204-apk-36
+          path: out/apk/apk.part.36
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 37 }}
+        with:
+          name: creation-magic-20261204-apk-37
+          path: out/apk/apk.part.37
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 38 }}
+        with:
+          name: creation-magic-20261204-apk-38
+          path: out/apk/apk.part.38
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 39 }}
+        with:
+          name: creation-magic-20261204-apk-39
+          path: out/apk/apk.part.39
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 40 }}
+        with:
+          name: creation-magic-20261204-apk-40
+          path: out/apk/apk.part.40
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 41 }}
+        with:
+          name: creation-magic-20261204-apk-41
+          path: out/apk/apk.part.41
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 42 }}
+        with:
+          name: creation-magic-20261204-apk-42
+          path: out/apk/apk.part.42
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 43 }}
+        with:
+          name: creation-magic-20261204-apk-43
+          path: out/apk/apk.part.43
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 44 }}
+        with:
+          name: creation-magic-20261204-apk-44
+          path: out/apk/apk.part.44
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 45 }}
+        with:
+          name: creation-magic-20261204-apk-45
+          path: out/apk/apk.part.45
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 46 }}
+        with:
+          name: creation-magic-20261204-apk-46
+          path: out/apk/apk.part.46
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 47 }}
+        with:
+          name: creation-magic-20261204-apk-47
+          path: out/apk/apk.part.47
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 48 }}
+        with:
+          name: creation-magic-20261204-apk-48
+          path: out/apk/apk.part.48
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 49 }}
+        with:
+          name: creation-magic-20261204-apk-49
+          path: out/apk/apk.part.49
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 50 }}
+        with:
+          name: creation-magic-20261204-apk-50
+          path: out/apk/apk.part.50
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
+      - uses: actions/upload-artifact@v4
+        if: ${{ fromJSON(steps.prepare.outputs.apk_count) > 51 }}
+        with:
+          name: creation-magic-20261204-apk-51
+          path: out/apk/apk.part.51
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 400
