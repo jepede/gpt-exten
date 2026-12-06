@@ -13,12 +13,12 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
-      - name: Download source archive
+      - name: Download pinned v2.7 source snapshot
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p out
-          url='https://downloads.sourceforge.net/project/dolphy.mirror/2.7/Dolphy%20v2.7%20source%20code.zip'
+          url='https://codeload.github.com/unvoiddd/Dolphy-App/zip/db41e0b'
           curl --fail --location --connect-timeout 20 --max-time 240 --retry 3 --retry-delay 2 "$url" -o "out/Dolphy-v2.7-source.zip"
           test -s "out/Dolphy-v2.7-source.zip"
           unzip -t "out/Dolphy-v2.7-source.zip"
