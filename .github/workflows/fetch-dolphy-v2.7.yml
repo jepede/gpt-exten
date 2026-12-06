@@ -1,0 +1,32 @@
+name: Fetch Dolphy v2.7 source
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/fetch-dolphy-v2.7.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          url='https://sourceforge.net/projects/dolphy.mirror/files/2.7/Dolphy%20v2.7%20source%20code.zip/download'
+          curl --fail --location --retry 3 --retry-delay 2 "$url" -o "out/Dolphy-v2.7-source.zip"
+          test -s "out/Dolphy-v2.7-source.zip"
+          unzip -t "out/Dolphy-v2.7-source.zip"
+          sha256sum "out/Dolphy-v2.7-source.zip" | tee out/SHA256SUMS.txt
+          stat -c 'SIZE_BYTES=%s' "out/Dolphy-v2.7-source.zip" | tee out/SIZE.txt
+      - name: Upload source artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dolphy-v2.7-source
+          path: out/
+          if-no-files-found: error
+          retention-days: 1
