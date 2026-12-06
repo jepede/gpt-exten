@@ -1,4 +1,5 @@
 name: Fetch Dolphy v2.7 source
+# Temporary one-off relay; source archive is kept only in a 1-day Actions artifact.
 on:
   push:
     branches: [main]
