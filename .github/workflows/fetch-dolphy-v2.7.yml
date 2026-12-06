@@ -13,17 +13,32 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
-      - name: Download pinned v2.7 source snapshot
+      - name: Download and verify Dolphy v2.7 source archive
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p out
-          url='https://sourceforge.net/projects/dolphy.mirror/files/latest/download'
-          curl --fail --location --connect-timeout 20 --max-time 240 --retry 3 --retry-delay 2 "$url" -o "out/Dolphy-v2.7-source.zip"
-          test -s "out/Dolphy-v2.7-source.zip"
-          unzip -t "out/Dolphy-v2.7-source.zip"
-          echo "dbf1527f7312b920aaaf5ea3a455cdb3531c14e34d676b641e9894f61f5d9cdb  out/Dolphy-v2.7-source.zip" | tee out/SHA256SUMS.txt\n          sha256sum -c out/SHA256SUMS.txt
-          stat -c 'SIZE_BYTES=%s' "out/Dolphy-v2.7-source.zip" | tee out/SIZE.txt
+          file="out/Dolphy-v2.7-source.zip"
+          expected="dbf1527f7312b920aaaf5ea3a455cdb3531c14e34d676b641e9894f61f5d9cdb"
+          urls=(
+            "https://netix.dl.sourceforge.net/project/dolphy.mirror/2.7/Dolphy%20v2.7%20source%20code.zip"
+            "https://master.dl.sourceforge.net/project/dolphy.mirror/2.7/Dolphy%20v2.7%20source%20code.zip"
+            "https://versaweb.dl.sourceforge.net/project/dolphy.mirror/2.7/Dolphy%20v2.7%20source%20code.zip"
+            "https://sourceforge.net/projects/dolphy.mirror/files/latest/download"
+          )
+          ok=0
+          for url in "${urls[@]}"; do
+            echo "Trying $url"
+            if curl --fail --location --connect-timeout 10 --max-time 120 --retry 1 "$url" -o "$file"; then
+              if echo "$expected  $file" | sha256sum -c -; then ok=1; break; fi
+              rm -f "$file"
+            fi
+          done
+          test "$ok" -eq 1
+          unzip -t "$file"
+          echo "$expected  Dolphy-v2.7-source.zip" > out/SHA256SUMS.txt
+          sha256sum -c out/SHA256SUMS.txt
+          stat -c 'SIZE_BYTES=%s' "$file" | tee out/SIZE.txt
       - name: Upload source artifact
         uses: actions/upload-artifact@v4
         with:
