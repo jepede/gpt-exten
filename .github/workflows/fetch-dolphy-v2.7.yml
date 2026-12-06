@@ -18,8 +18,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out
-          url='https://sourceforge.net/projects/dolphy.mirror/files/2.7/Dolphy%20v2.7%20source%20code.zip/download'
-          curl --fail --location --retry 3 --retry-delay 2 "$url" -o "out/Dolphy-v2.7-source.zip"
+          url='https://downloads.sourceforge.net/project/dolphy.mirror/2.7/Dolphy%20v2.7%20source%20code.zip'
+          curl --fail --location --connect-timeout 20 --max-time 240 --retry 3 --retry-delay 2 "$url" -o "out/Dolphy-v2.7-source.zip"
           test -s "out/Dolphy-v2.7-source.zip"
           unzip -t "out/Dolphy-v2.7-source.zip"
           sha256sum "out/Dolphy-v2.7-source.zip" | tee out/SHA256SUMS.txt
