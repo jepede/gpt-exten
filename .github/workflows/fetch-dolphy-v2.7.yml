@@ -18,11 +18,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out
-          url='https://codeload.github.com/unvoiddd/Dolphy-App/zip/db41e0b'
+          url='https://sourceforge.net/projects/dolphy.mirror/files/latest/download'
           curl --fail --location --connect-timeout 20 --max-time 240 --retry 3 --retry-delay 2 "$url" -o "out/Dolphy-v2.7-source.zip"
           test -s "out/Dolphy-v2.7-source.zip"
           unzip -t "out/Dolphy-v2.7-source.zip"
-          sha256sum "out/Dolphy-v2.7-source.zip" | tee out/SHA256SUMS.txt
+          echo "dbf1527f7312b920aaaf5ea3a455cdb3531c14e34d676b641e9894f61f5d9cdb  out/Dolphy-v2.7-source.zip" | tee out/SHA256SUMS.txt\n          sha256sum -c out/SHA256SUMS.txt
           stat -c 'SIZE_BYTES=%s' "out/Dolphy-v2.7-source.zip" | tee out/SIZE.txt
       - name: Upload source artifact
         uses: actions/upload-artifact@v4
